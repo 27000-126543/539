@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.omnichannel.crm.mapper.system.SysUserMapper">
+
+    <resultMap id="SysUserResult" type="com.omnichannel.crm.entity.system.SysUser">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="nickname" column="nickname"/>
+        <result property="password" column="password"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="postId" column="post_id"/>
+        <result property="gender" column="gender"/>
+        <result property="avatar" column="avatar"/>
+        <result property="mobile" column="mobile"/>
+        <result property="email" column="email"/>
+        <result property="status" column="status"/>
+        <result property="loginIp" column="login_ip"/>
+        <result property="loginTime" column="login_time"/>
+        <result property="pwdUpdateTime" column="pwd_update_time"/>
+        <result property="dataScope" column="data_scope"/>
+        <result property="remark" column="remark"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+    </resultMap>
+
+    <select id="selectUserPage" resultMap="SysUserResult">
+        SELECT u.*, d.dept_name, p.post_name
+        FROM sys_user u
+        LEFT JOIN sys_dept d ON u.dept_id = d.id
+        LEFT JOIN sys_post p ON u.post_id = p.id
+        <where>
+            u.deleted = 0
+            <if test="query.username != null and query.username != ''">
+                AND u.username LIKE CONCAT('%', #{query.username}, '%')
+            </if>
+            <if test="query.nickname != null and query.nickname != ''">
+                AND u.nickname LIKE CONCAT('%', #{query.nickname}, '%')
+            </if>
+            <if test="query.mobile != null and query.mobile != ''">
+                AND u.mobile LIKE CONCAT('%', #{query.mobile}, '%')
+            </if>
+            <if test="query.status != null">
+                AND u.status = #{query.status}
+            </if>
+            <if test="query.deptId != null">
+                AND u.dept_id = #{query.deptId}
+            </if>
+        </where>
+        ORDER BY u.id DESC
+    </select>
+
+    <select id="selectUserByUsername" resultMap="SysUserResult">
+        SELECT u.*
+        FROM sys_user u
+        WHERE u.username = #{username}
+        AND u.deleted = 0
+        LIMIT 1
+    </select>
+
+    <select id="selectUserList" resultMap="SysUserResult">
+        SELECT u.*, d.dept_name, p.post_name
+        FROM sys_user u
+        LEFT JOIN sys_dept d ON u.dept_id = d.id
+        LEFT JOIN sys_post p ON u.post_id = p.id
+        <where>
+            u.deleted = 0
+            <if test="query.username != null and query.username != ''">
+                AND u.username LIKE CONCAT('%', #{query.username}, '%')
+            </if>
+            <if test="query.status != null">
+                AND u.status = #{query.status}
+            </if>
+        </where>
+        ORDER BY u.id DESC
+    </select>
+
+</mapper>

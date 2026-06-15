@@ -1,0 +1,119 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    name: omnichannel-crm
+  profiles:
+    active: dev
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    default-property-inclusion: non_null
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 100MB
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/omnichannel_crm?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+    type: com.zaxxer.hikari.HikariDataSource
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+      auto-commit: true
+      idle-timeout: 30000
+      pool-name: OmnichannelHikariCP
+      max-lifetime: 1800000
+      connection-timeout: 30000
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:
+      database: 0
+      timeout: 10s
+      lettuce:
+        pool:
+          min-idle: 5
+          max-idle: 20
+          max-active: 50
+          max-wait: 3000ms
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    virtual-host: /
+    listener:
+      simple:
+        acknowledge-mode: manual
+        prefetch: 10
+        retry:
+          enabled: true
+          max-attempts: 3
+
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: com.omnichannel.crm.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: AUTO
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+jwt:
+  secret: omnichannel-crm-platform-secret-key-2024-very-long-and-secure
+  expiration: 86400
+  header: Authorization
+  prefix: Bearer
+  refresh-expiration: 604800
+
+login:
+  captcha-enabled: true
+
+security:
+  permit-all:
+    - /auth/login
+    - /auth/captcha
+    - /auth/refreshToken
+    - /doc.html
+    - /v3/api-docs/**
+    - /webjars/**
+    - /ws/**
+    - /actuator/**
+  data-permission:
+    enabled: true
+
+knife4j:
+  enable: true
+  openapi:
+    title: 全渠道客户交互管理平台 API
+    description: 大型企业级全渠道CRM系统接口文档
+    version: 1.0.0
+    concat: admin@omnichannel.com
+    group:
+      default:
+        group-name: 默认分组
+        api-rule: package
+        api-rule-resources:
+          - com.omnichannel.crm.controller
+
+logging:
+  level:
+    com.omnichannel.crm: debug
+    org.springframework.security: info
+    com.baomidou.mybatisplus: info

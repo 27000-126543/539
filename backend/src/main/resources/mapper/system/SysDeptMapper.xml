@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.omnichannel.crm.mapper.system.SysDeptMapper">
+
+    <resultMap id="SysDeptResult" type="com.omnichannel.crm.entity.system.SysDept">
+        <id property="id" column="id"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="ancestors" column="ancestors"/>
+        <result property="deptName" column="dept_name"/>
+        <result property="deptCode" column="dept_code"/>
+        <result property="orderNum" column="order_num"/>
+        <result property="leader" column="leader"/>
+        <result property="phone" column="phone"/>
+        <result property="email" column="email"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="selectDeptList" resultMap="SysDeptResult">
+        SELECT d.*
+        FROM sys_dept d
+        <where>
+            d.deleted = 0
+            <if test="query.deptName != null and query.deptName != ''">
+                AND d.dept_name LIKE CONCAT('%', #{query.deptName}, '%')
+            </if>
+            <if test="query.deptCode != null and query.deptCode != ''">
+                AND d.dept_code LIKE CONCAT('%', #{query.deptCode}, '%')
+            </if>
+            <if test="query.status != null">
+                AND d.status = #{query.status}
+            </if>
+        </where>
+        ORDER BY d.parent_id ASC, d.order_num ASC
+    </select>
+
+    <select id="selectDeptByRoleId" resultMap="SysDeptResult">
+        SELECT d.*
+        FROM sys_dept d
+        INNER JOIN sys_role_dept rd ON d.id = rd.dept_id
+        WHERE rd.role_id = #{roleId}
+        AND d.deleted = 0
+        ORDER BY d.parent_id ASC, d.order_num ASC
+    </select>
+
+    <select id="selectDeptIdsByRoleId" resultType="java.lang.Long">
+        SELECT d.id
+        FROM sys_dept d
+        INNER JOIN sys_role_dept rd ON d.id = rd.dept_id
+        WHERE rd.role_id = #{roleId}
+        AND d.deleted = 0
+    </select>
+
+</mapper>
